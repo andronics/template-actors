@@ -107,6 +107,38 @@ def test_local_check_reads_pass_paths_without_decrypting(declared: Path, tmp_pat
     assert result.returncode == 0 and "pass paths checked" in result.stdout, result.stdout
 
 
+# template-base decision 0009, section 4: the limit of a job that runs on pull requests, 15 minutes unless the
+# project raises it with CI_TIMEOUT_MINUTES; a job that never does has a fixed limit.
+LIMIT = "${{ fromJSON(vars.CI_TIMEOUT_MINUTES || '15') }}"
+LIMITS = {"actors-automerge.yml": {"automerge": LIMIT}, "actors-labels.yml": {"labels": 5}}
+
+
+def owned_limits(project: Path) -> dict[str, set[str]]:
+    """Every job of this overlay's rendered workflows has its limit in LIMITS, a fixed one under a comment
+    saying why; returns the jobs seen, by file."""
+    seen: dict[str, set[str]] = {}
+    for path in sorted((project / ".github/workflows").glob("*.yml")):
+        text = path.read_text(encoding="utf-8")
+        if "Template-owned: template-actors" not in "\n".join(text.splitlines()[:12]):
+            continue
+        for job, spec in yaml.safe_load(text)["jobs"].items():
+            limit = LIMITS[path.name][job]  # a new job needs an entry
+            assert spec.get("timeout-minutes") == limit, (path.name, job)
+            block = re.search(rf"^  {re.escape(job)}:\n(.*?)(?=^  \S|\Z)", text, re.MULTILINE | re.DOTALL)
+            assert block, (path.name, job)
+            comment = "" if limit == LIMIT else r"    #[^\n]*\n"
+            line = rf"^{comment}    timeout-minutes: {re.escape(str(limit))}$"
+            assert re.search(line, block.group(1), re.MULTILINE), (path.name, job)
+            seen.setdefault(path.name, set()).add(job)
+    return seen
+
+
+def test_every_job_has_a_time_limit(project: Path) -> None:
+    """Every job this overlay renders carries timeout-minutes: the variable form on each that runs on pull
+    requests, a fitted fixed limit with a comment on each that never does."""
+    assert owned_limits(project) == {name: set(jobs) for name, jobs in LIMITS.items()}
+
+
 def test_never_asks_others_questions() -> None:
     """One answer, one place: base's answers are read, never asked (template-base decision 0001)."""
     config = yaml.safe_load((ROOT / "copier.yml").read_text())
