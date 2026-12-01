@@ -7,6 +7,8 @@
 # It queues with the update role's App token (template-base's app-token action), else GITHUB_TOKEN.
 # A local actor queues its own (scripts/actors-cron.sh); Dependabot's is template-base's. Needs
 # the repository setting "Allow auto-merge".
+# It stops after CI_TIMEOUT_MINUTES (a repository variable, whole minutes; 15 when unset;
+# template-base decision 0009).
 name: Actor auto-merge
 
 on:
@@ -22,6 +24,7 @@ jobs:
       && endsWith(github.event.pull_request.user.login, '[bot]')
       && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(vars.CI_TIMEOUT_MINUTES || '15') }}
     permissions:
       contents: write
       pull-requests: write

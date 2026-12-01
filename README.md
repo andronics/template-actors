@@ -59,6 +59,9 @@ avatar: {file: tagwarden.png, prompt: A lantern-bearing warden holding a great i
 - `actors-automerge.yml` queues the merge with the `update` role's App (`UPDATE_APP_CLIENT_ID`,
   `UPDATE_APP_PRIVATE_KEY`), through template-base's `app-token` action. Without it, `GITHUB_TOKEN` queues it,
   and the merge then starts no workflow on `main`.
+- `actors-automerge.yml`'s job stops after 15 minutes; raise it with the repository variable
+  `CI_TIMEOUT_MINUTES`, a whole number of minutes, with no change to a template-owned file.
+  `actors-labels.yml` has a fixed limit (template-base decision 0009).
 
 ## Where this came from
 
