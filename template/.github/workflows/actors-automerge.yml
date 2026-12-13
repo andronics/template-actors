@@ -34,7 +34,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - id: actor
         env:
           AUTHOR: ${{ github.event.pull_request.user.login }}
@@ -44,7 +44,7 @@ jobs:
       # GITHUB_TOKEN queued starts none). Without it, GITHUB_TOKEN (template-base decision 0004).
       # Pinned to template-base#48's merge commit until its first release, v2.1.0; Renovate moves it.
       - id: token
-        uses: andronics/template-base/.github/actions/app-token@d90a148eee717d9c5761813b3c3e0858a4cdf786 # v2.1.0
+        uses: andronics/template-base/.github/actions/app-token@1754df40a35d9264739811c3f58de8a021efbf69 # v2.7.2
         with:
           role: UPDATE
           client-id: ${{ vars.UPDATE_APP_CLIENT_ID }}
